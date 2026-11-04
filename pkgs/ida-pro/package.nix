@@ -35,25 +35,28 @@ stdenv.mkDerivation (finalAttrs: {
   };
 
   nativeBuildInputs = with pkgs; [
-    makeWrapper
-    copyDesktopItems
-    autoPatchelfHook
     qt6.wrapQtAppsHook
+
+    autoPatchelfHook
     bbe
+    copyDesktopItems
+    makeWrapper
   ];
 
   buildInputs = with pkgs; [
+    qt6.qtbase
+    qt6.qtwayland
     stdenv.cc.cc.lib
+
     glibc
     libx11
     libxext
     libxrender
-    qt6.qtbase
-    qt6.qtwayland
+    openssl
+    gtk3
+
     python3
     python3Packages.rpyc
-    gtk3
-    openssl
   ];
 
   qtWrapperArgs = [
@@ -81,11 +84,6 @@ stdenv.mkDerivation (finalAttrs: {
   '';
 
   postInstall = ''
-    mkdir -p $out/bin
-    ln -s $out/ida $out/bin/ida
-    ln -s $out/idat $out/bin/idat
-    ln -s $out/idapyswitch $out/bin/idapyswitch
-
     rm -f $out/appico.png
     rm $out/{uninstall*,Uninstall*}
 
@@ -94,6 +92,7 @@ stdenv.mkDerivation (finalAttrs: {
 
   preFixup = ''
     addAutoPatchelfSearchPath $out
+    wrapProgram $out/ida --prefix LD_LIBRARY_PATH : "${pkgs.lib.makeLibraryPath [ pkgs.openssl ]}"
   '';
 
   postFixup = lib.concatMapStrings (
@@ -116,7 +115,7 @@ stdenv.mkDerivation (finalAttrs: {
     '') patch.paths
   ) patches;
   # + ''
-  #   $out/bin/idapyswitch --force-path "${pkgs.python3}/lib/libpython${pkgs.python3.pythonVersion}.so"
+  #   $out/idapyswitch --force-path "${pkgs.python3}/lib/libpython${pkgs.python3.pythonVersion}.so"
 
   #   code=$?
   #   if [ $code -ne 0 ]; then
