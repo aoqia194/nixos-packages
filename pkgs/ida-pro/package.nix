@@ -14,7 +14,7 @@ let
 
   hexraysCert = builtins.fetchurl {
     url = "https://abda.nl/lumen/hexrays.crt";
-    sha256 = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+    sha256 = "sha256-SL+upk1NmIwneruZhbGJ1m7ksL3AqgywzTwdlutUBsA=";
   };
 in
 stdenv.mkDerivation (finalAttrs: {
@@ -88,7 +88,7 @@ stdenv.mkDerivation (finalAttrs: {
     rm -f $out/appico.png
     rm $out/{uninstall*,Uninstall*}
 
-    cp ${hexraysCert} $out/
+    cp ${hexraysCert} $out/hexrays.crt
   '';
 
   preFixup = ''
