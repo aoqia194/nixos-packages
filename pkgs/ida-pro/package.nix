@@ -53,6 +53,7 @@ stdenv.mkDerivation (finalAttrs: {
     python3
     python3Packages.rpyc
     gtk3
+    openssl
   ];
 
   qtWrapperArgs = [
