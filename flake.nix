@@ -1,41 +1,45 @@
 {
-    description = "aoqia's nixos packages";
+  description = "aoqia's nixos packages";
 
-    inputs = {
-        nixpkgs.url = "nixpkgs/nixos-unstable";
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-utils = {
+      url = "github:numtide/flake-utils";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
+  };
 
-    outputs = inputs: let
-        packageNames = [
-            "mac-tahoe-icons"
-            "mac-tahoe-cursors"
-        ];
-        overlay = final: prev: builtins.listToAttrs (map (name: {
-            inherit name;
-            value = final.callPackage (./packages + "/${name}") {};
-        }) packageNames);
-
-        systems = [ "x86_64-linux" "aarch64-linux" ];
-        forEachSystem = f: inputs.nixpkgs.lib.genAttrs systems f;
-        pkgsFor = system: import inputs.nixpkgs {
-            inherit system;
-            overlays = [ overlay ];
-            config.allowUnfree = true;
+  outputs =
+    {
+      self,
+      nixpkgs,
+      flake-utils,
+    }:
+    let
+      lib = nixpkgs.lib;
+      pkgNames = import ./pkgs/names.nix lib;
+    in
+    flake-utils.lib.eachDefaultSystem (
+      system:
+      let
+        pkgs = import nixpkgs {
+          inherit system;
+          overlays = [ self.overlays.default ];
+          config.allowUnfree = true;
         };
-    in {
-        overlays.default = overlay;
+      in
+      {
+        packages = lib.genAttrs pkgNames (name: pkgs.${name});
+        checks = self.packages.${system};
 
-        packages = forEachSystem (system: let
-            pkgs = pkgsFor system;
-            localPackages = inputs.nixpkgs.lib.genAttrs packageNames (name: pkgs.${name});
-        in localPackages // {
-            default = pkgs.${builtins.head packageNames};
-        });
-
-        devShells = forEachSystem (system: let pkgs = pkgsFor system; in {
-            default = pkgs.mkShell {
-                packages = map (name: pkgs.${name}) packageNames;
-            };
-        });
+        devShells.default = pkgs.mkShell {
+          packages = [ pkgs.nixpkgs-fmt ];
+        };
+      }
+    )
+    // {
+      overlays.default = import ./pkgs;
+      nixosModules.default = import ./pkgs/modules.nix;
+      homeManagerModules.default = import ./pkgs/hm-modules.nix;
     };
 }
