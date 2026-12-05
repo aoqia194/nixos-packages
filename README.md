@@ -4,3 +4,9 @@ If cloning my [nixos-packages](https://github.com/aoqia194/nixos-packages) local
 ```sh
 nix flake lock --override-input aoqia-packages path:../nixos-packages
 ```
+
+or via pinning (not recommended):
+
+```sh
+nix registry pin aoqia-packages path:../nixos-packages
+```
